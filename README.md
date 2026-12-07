@@ -110,8 +110,8 @@ Useful docs
 -------------
 
 - [blink1-tool usage](https://github.com/todbot/blink1-tool/#commmand-line-options-for-blink1-tool)
-- [app-url-api-examples](https://github.com/todbot/blink1/blob/master/docs/app-url-api-examples.md)
-- [app-url-api](https://github.com/todbot/blink1/blob/master/docs/app-url-api.md)
+- [app-url-api-examples](./docs/app-url-api-examples.md)
+- [app-url-api](,/docs/app-url-api.md)
 
 Also see the [wiki pages](https://github.com/todbot/blink1/wiki/_pages)
 
