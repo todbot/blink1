@@ -113,7 +113,6 @@ Useful docs
 - [app-url-api-examples](./docs/app-url-api-examples.md)
 - [app-url-api](,/docs/app-url-api.md)
 
-Also see the [wiki pages](https://github.com/todbot/blink1/wiki/_pages)
 
 
 
@@ -125,7 +124,7 @@ blink(1) is open source hardware OSHW US000051
 
 <img src="./docs/imgs/blink1-oshw.jpg" width="425">
 
-Copyright (c) ThingM, 2012-2018
+Copyright (c) ThingM, 2012-2026
 
 'blink(1)' is a trademark of ThingM Corporation
 
