@@ -111,7 +111,7 @@ Useful docs
 
 - [blink1-tool usage](https://github.com/todbot/blink1-tool/#commmand-line-options-for-blink1-tool)
 - [app-url-api-examples](./docs/app-url-api-examples.md)
-- [app-url-api](,/docs/app-url-api.md)
+- [app-url-api](./docs/app-url-api.md)
 
 
 
