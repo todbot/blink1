@@ -16,7 +16,7 @@ The officially supported repositories for blink(1) software are:
 
 | repository | description |
 | ---------- | ----------- |
-| [Blink1Control2](https://github.com/todbot/Blink1Control2) | Graphical app for Mac / Windows / Linux |
+| [Blink1Control2](https://github.com/todbot/Blink1Control2) | Graphical app for Mac / Windows / Linux  [(Download)](https://github.com/todbot/Blink1Control2/releases) |
 | [blink1-tool](https://github.com/todbot/blink1-tool) | Command-line tool, simple API server, and C-library for all platforms |
 | [blink1-python](https://pypi.org/project/blink1/) | Python library |
 | [blink1rs](https://crates.io/crates/blink1rs) | Rust library |
@@ -42,8 +42,17 @@ See each project for details, including APIs for languages not mentioned.
 This repo used to house all blink(1)-related code, but is now a clearinghouse and links to official and supported blink(1) repositories.
 
 
+## Useful docs
 
-## Blink1Control2 ##
+- [blink1-tool usage](https://github.com/todbot/blink1-tool/#commmand-line-options-for-blink1-tool)
+- [app-url-api-examples](./docs/app-url-api-examples.md)
+- [app-url-api](./docs/app-url-api.md)
+
+
+
+--- 
+
+## Blink1Control2 
 <img src="./docs/imgs/blink1control2-screenshot1.png" width="425">
 
 [Blink1Control2](https://github.com/todbot/Blink1Control2) is an application for controlling and hooking events to blink(1). It is the primary user-level application for controlling blink(1).
@@ -59,16 +68,18 @@ Blink1Control2 can receive events from:
 - Local files and executed scripts
 - Time-based alarms
 
-Blink1Control2 has its own repository. More information at:
-https://github.com/todbot/Blink1Control2
-
+Blink1Control2's home is the [Blink1Control2 repo](https://github.com/todbot/Blink1Control2)
 
 #### Download Blink1Control2 ####
-- Mac OS X: https://github.com/todbot/Blink1Control2/releases
-- Windows: https://github.com/todbot/Blink1Control2/releases
+- [MacOS](https://github.com/todbot/Blink1Control2/releases)
+- [Windows](https://github.com/todbot/Blink1Control2/releases)
+- [Linux](https://github.com/todbot/Blink1Control2/releases)
+- [Raspberry Pi](https://github.com/todbot/Blink1Control2/releases)
 
 
-## blink1-tool ##
+--- 
+
+## blink1-tool 
 
 `blink1-tool` is a C-based command-line for script-writers, programmers and hackers. It lives in the [blink1-tool repo]( https://github.com/todbot/blink1-tool):
 
@@ -78,11 +89,10 @@ The repo contains several useful tools:
 - **blink1-tiny-server** -- simple RESTish JSON API server for controlling blink(1)s
 - **blink1control-tool** -- control blink(1) through Blink1Controll app as if with blink1-tool
 
---- 
 
 --- 
 
-## What is in *this* repo ##
+## What is in this repo
 
 Most code in this repo is **deprecated** but kept around for historical interest.
 
@@ -104,16 +114,6 @@ Most code in this repo is **deprecated** but kept around for historical interest
   - contrib__    -- contributed Linux scripts
 - __chrome__           -- ChromeOS info
 - __hardware__         -- all hardware-related info (firmware & schematic & enclosure)
-
-
-Useful docs
--------------
-
-- [blink1-tool usage](https://github.com/todbot/blink1-tool/#commmand-line-options-for-blink1-tool)
-- [app-url-api-examples](./docs/app-url-api-examples.md)
-- [app-url-api](./docs/app-url-api.md)
-
-
 
 
 
