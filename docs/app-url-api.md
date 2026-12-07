@@ -1,323 +1,176 @@
- 
+
 URL API for blink(1) Applications
 =================================
-version 1.1 -- 20251118 -- Tod Kurt
+version 1.2 -- 20261207 -- Tod Kurt
 
-The Blink1Control application that controls a blink(1) device is comprised of a GUI 
-containing an embedded webserver.  The embedded webserver has this API
-to let you control blink(1) devices via HTTP REST API.  There is also
-the [`blink1-tiny-server`](https://github.com/todbot/blink1-tool/) with an
-API that tries to match.
+The [Blink1Control2](https://github.com/todbot/Blink1Control2) app contains
+an embedded webserver. The webserver has this API to let you control
+blink(1) devices via HTTP REST API.
 
-The ~~strikeout text~~ are API endpoints that existed in the original app
-but not in the current app, mostly for security reasons.
+You can also get this API without the app:
+
+* [`node-blink1-server`](https://www.npmjs.com/package/node-blink1-server)
+-- The same webserver that's in Blink1Control2
+
+* [`blink1-tiny-server`](https://github.com/todbot/blink1-tool/blob/main/server/README.md)
+-- Tiny webserver written in C, with an API that tries to match. See its
+README for what it supports
 
 In this document:
 
-* Architecture
-* Internal Architecture
-* URL Summary
-* URL Command Reference
+* [Overview](#overview)
+* [Common Query Args](#common-query-args)
+* [URL Summary](#url-summary)
+* [URL Command Reference](#url-command-reference)
+* [Removed URLs](#removed-urls)
+
+Also see the [step-by-step examples](app-url-api-examples.md).
 
 
-## Architecture ##############################################################
+## Overview
 
-### Overview ###
-The application maintains a list of inputs from which it reads.
-An input emits a color pattern name when its input condition is met.
-A color pattern is a list of color commands for blink(1).
-The application maintains a list of color patterns.
-The application runs one or more color patterns when triggered by inputs.
-There is a user-defined mapping of input source to color pattern.
+To start the webserver, do one of these:
 
-### Color Patterns ###
-A color pattern is a named list of RGB colors and times between colors.
-A color pattern can also specify an optional number of repeats to perform.
-These colors are scheduled and sent to blink(1) based on the given timing.
+* In Blink1Control2, open Preferences (the gear icon) and check
+"Start API server"
+* Without the app, run `npx node-blink1-server`
 
-<s>
- 
-### Inputs ###
-There are multiple kinds of data input sources: text files, URL responses, etc.
-Each configured input is given a unique human-readable input name.
-Some inputs have a configurable update rate.
-When an input is evaluated, it produces as a color pattern name as output.
-Depending on the input, generation of color pattern names may happen external to the application (e.g. URL fetch) or internal (e.g. CPU load setpoint).
-The color pattern name does not need to previously exist the color pattern list.
+Then to try it out, go to <http://localhost:8934/blink1/red> in a web browser.
 
-</s>
+Some things to know:
+
+* All commands are HTTP GET requests.
+* Responses are JSON. The "status" key says how the command went. Errors are
+also in "status", with a normal HTTP 200 response, e.g.
+`"pattern play: no pattern with that name"`.
+* A blink(1) isn't needed to try it out. Commands act the same without one.
+* Normally only programs on the same computer can use it. To let others on
+your network use it, set the API server's host to "any" in Preferences.
+For `node-blink1-server`, use `--host 0.0.0.0`. There's no password, so
+anyone on your network can then control your blink(1).
 
 
-### File Formats ###
-In general, files emitted or parsed are text files with JSON data structures.  
-The keys in the JSON struct depends on the application.
-For command responses, there is typically the "status" key with a value describing how an operation performed. 
-One exception to the JSON rule, is the simple "RGB hex string" for files and URLs fetching.  These files are usually single-line and the first occurrence of `/#XXXXXX/` is parsed as a hex RGB color.
+## Common Query Args
 
-### File Format Examples ###
+Many commands take these. All are optional, except `rgb` for `fadeToRGB`.
 
-__Standard JSON response for `/blink1/fadeToRGB?rgb=$230000FF&time=5.0`:__
+* `rgb` -- color as a hex code (e.g. "#ff00ff") or a name (e.g. "orange").
+In URLs, write `#` as `%23` or leave it out
 
-    {
-      "rgb": "#0000ff",
-      "time": "5.000"
-      "status": "fadeToRGB: no blink(1) detected",
-    }
+* `time` -- time in seconds (e.g. "0.8")
 
-__File with color pattern name:__
+* `millis` -- time in milliseconds (e.g. "800"), instead of `time`
 
-    { 
-      "pattern":"blink3_red"
-    }
+* `ledn` -- which LED to control: 0=all, 1=LED A (top), 2=LED B (bottom).
+Default is 0
 
-__IFTTT response:__
+* `id` -- serial number of the blink(1) to control, if you have more than one.
+Can also be written as `blink1_id`
 
-    {
-      "events":[
-        {
-          "blink1_id":"4428808301AA1A23",
-          "name":"todpoliceflash",
-          "source":"gmail",
-          "date":"1348631098"
-        },
-      ],
-      "event_count":1,
-      "status" : "ok"
-    }
-
-__File with RGB hex string:__
-
-    {
-      "rgb":"#FF0023"
-    }
-
-__File with RGB hex string:__
-
-    color: #FF2233
-
-__File with RGB hex string:__
-
-    #CCFF00
+The `id` is one of the "blink1_serialnums" that `/blink1/id` returns.
+It's not the "blink1_id" it returns, which is for IFTTT.
 
 
-## Internal Architecture ####################################################
-
-### Mapping Inputs to Color Patterns ###
-
-A color pattern is identified by its "pname", or pattern name.  
-This is its unique key into the color pattern dictionary.
-Similarly, an input is uniquely identified by its "iname", or input name.
-These names are used purely as identifies and can be arbitrary strings.
-
-Normally (and expected by the current HTML front-end) an "iname" and "pname" must match,
-for those inputs that work by triggering a color pattern.  
-When configuring an input, if a "pname" is not specified for an input, 
-it is assumed to be the same as the "iname".
-
-
-### IFTTT Watcher ###
-
-The IFTTT Watcher pulls queued IFTTT events for a particular "blink1_id" from api.thingm.com/blink1. 
-The watcher runs every 15 seconds, and keeps track of the timestamp of the last seen event.
-It uses the timestamp to determine if a new event of the same name has occurred.
-
-IFTTT events are identified by a "name" (IFTTT rule name) and an optional "source" (IFTTT trigger source).
-The expected operation of the IFTTT functionality is:
-
-* On IFTTT.com, user configures the blink(1) channel with their "blink_id".
-
-* On IFTTT.com, user creates a new recipe with blink(1) as the action. 
-
-* The name of the user's recipe or user-chosen text string becomes the "name" of the event seen by the IFTTT Watcher.
-
-* In blink(1) control app, user creates a new IFTTT trigger with "rule name" set to the same as on IFTTT.com.
-
-* When the action is triggered, IFTTT.com sends event to IFTTT reflector at api.thingm.com, with "name" and "source".
-
-* User's blink(1) control application's IFTTT Watcher queries api.thingm.com every 15 seconds 
-for new events on user's blink1_id.
-
-* When new event is seen, IFTTT Watcher plays color pattern "pname" bound to the configured input.
-
-
-### URL Watcher ###
-
-These URLs contain RGB hex strings or color pattern names in simple text files or JSON files.
-URLs are scanned for changes every 30 seconds, or a configurable duration.
-
-
-### File Watcher ###
-
-There can be at most 5 tracked files.  
-These files contain RGB hex strings or color pattern names in simple text files or JSON files.
-Files are scanned every 15 seconds for changes, or a configurable duration.
-
-
-### Script Executer ###
-
-All scripts must live in the "blink-scripts" folder in the user's "Documents" folder.
-Scripts are executed every 15 seconds, or configurable duration.  Output is parsed like files.
-
-
-### Color Pattern Player ###
-
-Color patterns are updated on the blink(1) device at a maximum rate of 100msec.
-Multiple color patterns may be active simultaneously.
-The color pattern player does not need to reconcile collisions between
-color patterns, but instead just sends the color commands.
-
-
-## URL Summary ##############################################################
+## URL Summary
 
 Base URL: `http://localhost:8934/blink1`
 
 
-### Direct blink(1) control ###
+### Direct blink(1) control
 
 * `/blink1/id`
--- Display blink1_id and blink1 serial numbers (if any)
+-- List blink(1) serial numbers (if any) and blink1_id
 
-* `/blink1/regenerateblinkid`
--- Generate, save, and return new blink1_id
+* `/blink1/enumerate`
+-- Look for blink(1) devices again and list them
 
-* `/blink1/enumerate` 
--- Re-enumerate and List available blink(1) devices
+* `/blink1/fadeToRGB`
+-- Fade blink(1) to a color
 
-* `/blink1/fadeToRGB` 
--- Send fadeToRGB command to blink(1) with hex color & fade time
+* `/blink1/on`
+-- Stop pattern playback and set blink(1) to white
 
-* `/blink1/on` 
--- Stop pattern playback and send fadeToRGB command to blink(1) with #FFFFFF & 0.1 sec fade time
+* `/blink1/off`
+-- Stop pattern playback and turn blink(1) off
 
-* `/blink1/off` 
--- Stop pattern playback and send fadeToRGB command to blink(1) with #000000 & 0.1 sec fade time
+* `/blink1/red`, `/blink1/green`, `/blink1/blue`,
+`/blink1/cyan`, `/blink1/yellow`, `/blink1/magenta`
+-- Stop pattern playback and set blink(1) to that color
+
+* `/blink1/random`
+-- Set blink(1) to a random color
+
+* `/blink1/blink`
+-- Blink a color some number of times
 
 * `/blink1/lastColor`
--- Return the last color command sent to blink(1)
+-- Return the last color sent to blink(1)
 
-<s>
- 
-* `/blink1/logging`
--- Enable or disable logging (Windows only currently)
 
-</s>
- 
-### Color Patterns ###
+### Color Patterns
+
+A color pattern is a named list of RGB colors and times between colors,
+and how many times to repeat them.
 
 * `/blink1/patterns` or `/blink1/pattern`
--- List saved color patterns
-
-* `/blink1/pattern/add`
--- Add color pattern to color pattern list
-
-* `/blink1/pattern/del`
--- Remove color pattern from color pattern list
-
-* `/blink1/pattern/delall`
--- Remove all color patterns from color pattern list
+-- List color patterns
 
 * `/blink1/pattern/play`
--- Play/test a specific color pattern
+-- Play a color pattern
 
 * `/blink1/pattern/stop`
--- Stop a pattern playback, for a given pattern or all patterns
+-- Stop a color pattern, or all of them
 
-<s>
+* `/blink1/pattern/queue`
+-- List color patterns waiting to resume playing
 
-### Input Selection ###
+* `/blink1/pattern/add`
+-- Add a color pattern
 
-* `/blink1/inputs` 
--- List configured inputs, enable or disable input watching
-
-* `/blink1/input/del` 
--- Remove a configured input
-
-* `/blink1/input/delall` 
--- Remove all configured inputs
-
-* `/blink1/input/ifttt` 
--- Add and Start watching messages from IFTTT webservice
-
-* `/blink1/input/file` 
--- Add and Start file watcher on given filepath
-
-* `/blink1/input/url` 
--- Add and Start URL watcher on given URL
-
-* `/blink1/input/script` 
--- Add and Start command-line script executer
-
-* `/blink1/input/scriptlist` 
--- List available scripts to run
-
-* `/blink1/input/cpuload` 
--- Add and Start CPU load watching input
-
-* `/blink1/input/netload`
--- Start network load watching input
-
-</s>
+* `/blink1/pattern/del`
+-- Delete a color pattern
 
 
-
-## URL Command Reference  ###################################################
+## URL Command Reference
 
 `/blink1/id`
 ------------
 __Description:__ List blink(1) devices.
 Also show "blink1_id" used as identifier with IFTTT web service.
+`/blink1` does the same thing.
 
 __Query args:__ -none-
 
 __Example:__
+
 `http://localhost:8934/blink1/id`
 
-__Response:__ 
+__Response:__
 
 With no blink(1):
 
     {
+      "blink1_serialnums": [],
       "blink1_id": "3D52B69200000000",
-      "blink1_serialnums": [
-      ],
       "status": "blink1 id"
     }
 
 With blink(1) plugged in:
 
     {
-      "blink1_id": "3D52B69201AA1A23",
       "blink1_serialnums": [
         "01AA1A23"
       ],
+      "blink1_id": "3D52B69201AA1A23",
       "status": "blink1 id"
     }
 
-<s>
- 
-`/blink1/regenerateblink1id`
-----------
-__Description:__ Regenerate the blink1_id based on current blink(1) device.
-
-__Example:__
-
-`http://localhost:8934/blink1/regenerateblink1id`
-
-__Response:__ 
-
-    {
-      "blink1_id": "3D52B69201AA1A23",
-      "blink1_id_old": "3D52B69200000000",
-      "blink1_serialnums": [
-        "01AA1A23"
-      ],
-      "status": "regenerateid"
-    }
-</s>
 
 `/blink1/enumerate`
------------------
-__Description:__ Re-enumerate and List available blink(1) devices.
+-------------------
+__Description:__ Look for blink(1) devices again and list them.
+It takes about half a second to reconnect to them. Until then, the blink(1)
+won't respond to commands, and "blink1_id" ends in zeros.
 
 __Query args:__ -none-
 
@@ -325,47 +178,152 @@ __Example:__
 
 `http://localhost:8934/blink1/enumerate`
 
-__Response:__ 
+__Response:__
 
     {
-      "blink1_id": "3D52B69201AA1A23",
-      "blink1_id_old": "3D52B69200000000",
       "blink1_serialnums": [
         "01AA1A23"
       ],
-      "status": "enumerate"
+      "blink1_id": "3D52B69200000000",
+      "status": "blink1 enumerate"
     }
 
 
 `/blink1/fadeToRGB`
------------------
-__Description:__ Send fadeToRGB command to blink(1) with hex color & fade time
+-------------------
+__Description:__ Fade blink(1) to a color.
+If a pattern is playing, it keeps playing and will change the color again.
 
 __Query args:__
 
-* `rgb` : hex RGB color (e.g. "#ff00ff")
-* `time` : time in seconds to complete fade (e.g. "0.8")
-* `id`: blink1 serial number (aka "blink1_id") of blink(1) device to control
-* `ledn`: LED number of a blink(1) to control. 0=all, 1=LED A, 2=LED B
+* `rgb` -- color to fade to
+* `time` or `millis` -- how long the fade takes. Default is 0.1 seconds
+* `ledn` -- LED to control
+* `id` -- serial number of blink(1) to control
 
 __Example:__
 
 `http://localhost:8934/blink1/fadeToRGB?rgb=%23FF00FF&time=2.7`
 
-__Response:__ 
+__Response:__
 
     {
-      "rgb": "#ff00ff",
-      "status": "fadeToRGB: #FF00FF t:2.70",
-      "time": "2.700"
+      "blink1_serialnums": [
+        "01AA1A23"
+      ],
+      "lastColor": "#ff00ff",
+      "lastTime": 2.7,
+      "lastMillis": 2700,
+      "lastLedn": 0,
+      "cmd": "fadeToRGB",
+      "status": "success"
+    }
+
+If the color isn't valid, nothing changes and "status" is
+`"bad hex color specified"` and the color.
+
+
+`/blink1/on` and `/blink1/off`
+------------------------------
+__Description:__ Stop all patterns and set blink(1) to white, or turn it off.
+
+__Query args:__
+
+* `id` -- serial number of blink(1) to control
+
+__Example:__
+
+`http://localhost:8934/blink1/off`
+
+__Response:__
+
+    {
+      "status": "blink1 off",
+      "rgb": "#000000"
+    }
+
+
+`/blink1/red` and other colors
+------------------------------
+__Description:__ Stop all patterns and set blink(1) to a color: `red`,
+`green`, `blue`, `cyan`, `yellow`, or `magenta`.
+For other colors, use `/blink1/fadeToRGB`.
+
+__Query args:__
+
+* `time` or `millis` -- how long the fade takes. Default is 0.1 seconds
+* `ledn` -- LED to control
+* `id` -- serial number of blink(1) to control
+
+__Example:__
+
+`http://localhost:8934/blink1/red`
+
+__Response:__
+
+    {
+      "status": "blink1 red",
+      "rgb": "#ff0000"
+    }
+
+
+`/blink1/random`
+----------------
+__Description:__ Set blink(1) to a random color.
+If a pattern is playing, it keeps playing and will change the color again.
+
+__Query args:__
+
+* `time` or `millis` -- how long the fade takes. Default is 0.1 seconds
+* `ledn` -- LED to control
+* `id` -- serial number of blink(1) to control
+
+__Example:__
+
+`http://localhost:8934/blink1/random`
+
+__Response:__
+
+    {
+      "status": "blink1 random",
+      "rgb": "#05F058"
+    }
+
+
+`/blink1/blink`
+---------------
+__Description:__ Blink a color some number of times.
+
+__Query args:__
+
+* `rgb` -- color to blink. Default is white
+* `count` -- number of times to blink. Default is 3
+* `time` or `millis` -- how long to be on, and then off, for each blink.
+Default is 0.5 seconds
+* `id` -- serial number of blink(1) to control
+
+__Example:__
+
+`http://localhost:8934/blink1/blink?rgb=%23FF0000&count=5&time=0.3`
+
+__Response:__
+
+    {
+      "status": "blink1 blink",
+      "rgb": "#ff0000",
+      "count": 5,
+      "millis": 300
     }
 
 
 `/blink1/lastColor`
------------------
-__Description:__ Return last fadeToRGB color sent to blink(1).
+-------------------
+__Description:__ Return last color sent to blink(1).
 
-__Query args:__ -none-
+__Query args:__
+
+* `ledn` -- which LED's color to return. If 0, returns LED A's color
+* `id` -- serial number of blink(1)
 
 __Example:__
 
@@ -374,359 +332,205 @@ __Example:__
 __Response:__
 
     {
-      "lastColor": "#FF00FF",
-      "status": "lastColor"
+      "blink1_serialnums": [
+        "01AA1A23"
+      ],
+      "lastColor": "#ff00ff",
+      "lastLedn": 0,
+      "cmd": "lastColor",
+      "status": "success"
     }
 
 
 `/blink1/patterns` or `/blink1/pattern`
-----------------
-__Description:__
-List saved color patterns. 
-Either `/blink1/patterns` or `/blink1/pattern` works.
+---------------------------------------
+__Description:__ List color patterns, both ones that have been added and
+built-in ones. Built-in patterns have "locked" set to true.
 
 __Query args:__ -none-
 
 __Example:__
 
-`http://localhost:8934/blink1/pattern/`
+`http://localhost:8934/blink1/patterns`
 
-`http://localhost:8934/blink1/patterns/`
+__Response:__
 
-__Response:__ 
-
-    { 
-      "patterns": [ 
-        { 
-           "name":"blink3_red",
-           "pattern":"3,%23FF0000,1.0,%23000000,1.0"
+    {
+      "status": "pattern results",
+      "patterns": [
+        {
+          "name": "blink3_red",
+          "id": "blink3_red",
+          "pattern": "3,#FF0033,1.3,0,#000000,1,0",
+          "repeats": 3,
+          "playing": false
         },
-        { 
-           "name":"Springtime",
-           "pattern":"0,%2333FF000,2.1,%255ff00,3.0"
-        }
+        {
+          "name": "red flash",
+          "id": "redflash",
+          "pattern": "9,#ff0000,0.5,0,#000000,0.5,0",
+          "repeats": 9,
+          "playing": false,
+          "locked": true
+        },
+        ...
       ]
     }
 
 
-
-`/blink1/pattern/add`
----------------------
-__Description:__
-Add color pattern to color pattern list
-
-__Query args:__
-
-* `pname` -- name of color pattern to add
-* `pattern` -- color pattern definition in string format
-    
-    pattern format: "repeats,color1,color1time,ledn1,color2,color2time,ledn2,..."
-    
-    where: 
-    
-    - "repeats" is how many times to run the pattern, 0 = forever
-    - "colorN" is a hex string version of a color, e.g. "#FF0033"
-    - "colorNtime" is the time in seconds to get to that color, e.g. 1.3
-    - "lednN" is which LED on the blink(1) to target: 0=all, 1=top, 2=bottom
-        
-
-__Example:__
-
-`http://localhost:8934/blink1/pattern/add?pname=blink3_red&pattern=3,%23FF0033,1.3,0,%23000000,1.0,0`
-
-__Response:__ Standard JSON 'status' response
-
-
-`/blink1/pattern/del`
----------------------
-__Description:__
-Remove color pattern from color pattern list
-
-__Query args:__
-
-* `pname` -- name of color pattern to delete
-
-__Example:__
-
-`http://localhost:8934/blink1/pattern/del?pname=blink3_red`
-
-__Response:__ Standard JSON 'status' response
-
-
 `/blink1/pattern/play`
 ----------------------
-__Description:__
-Play/test a specific color pattern
+__Description:__ Play a color pattern.
 
 __Query args:__
 
-* `pname` -- name of color pattern to play
+* `pname` -- name of color pattern to play. Can also be written as `name`
+* `id` -- serial number of blink(1) to play it on
+
+The name can also be a
+[meta-pattern](https://github.com/todbot/Blink1Control2/blob/main/docs/patterns.md),
+which makes a new pattern on the spot. For example, `~blink:red-3`
+blinks red 3 times and `~pattern:bob:3,%23ff00ff,0.5,0,%23000000,0.5,0`
+plays a pattern without needing to add it first.
 
 __Example:__
 
 `http://localhost:8934/blink1/pattern/play?pname=blink3_red`
 
-__Response:__ Standard JSON 'status' response
+`http://localhost:8934/blink1/pattern/play?pname=~blink:red-3`
+
+__Response:__
+
+    {
+      "status": "pattern play: playing blink3_red",
+      "pname": "blink3_red"
+    }
 
 
 `/blink1/pattern/stop`
 ----------------------
-__Description:__
-Stop a pattern playback, for a given pattern or all patterns
+__Description:__ Stop a color pattern, or all of them.
+This doesn't turn off the blink(1). For that, use `/blink1/off`.
 
 __Query args:__
 
-* `pname` -- pattern name string
+* `pname` -- name of color pattern to stop. If not given, stops all patterns.
+Can also be written as `name`
 
 __Example:__
 
 `http://localhost:8934/blink1/pattern/stop?pname=blink3_red`
 
-__Response:__ Standard 'status' JSON response
-
-
-
-
-
-<s>
- 
-`/blink1/logging`
------------------
-__Description:__ Enable or disable logfile writing
-
-__Query args:__ loglevel  (can be 0 or 1)
-
-__Example:__
-
-`http://localhost:8934/blink1/logging?loglevel=0`
+`http://localhost:8934/blink1/pattern/stop`
 
 __Response:__
 
     {
-      "loglevel": 0,
-      "status": "logging"
+      "status": "pattern stop: stopping blink3_red",
+      "pname": "blink3_red"
     }
- 
-</s>
 
-<s>
 
-`/blink1/inputs`
---------------
-__Description:__ List configured inputs
+`/blink1/pattern/queue`
+-----------------------
+__Description:__ List color patterns that were interrupted by another pattern
+and will resume when it's done. This only happens if "Pattern play serialize"
+is checked in Blink1Control2's Preferences, which it normally is.
 
-__Query args:__ 'enable' : "on" == enable all configured inputs, "off" == off
+__Query args:__ -none-
 
-__Example:__ 
+__Example:__
 
-`http://localhost:8934/blink1/inputs`
+`http://localhost:8934/blink1/pattern/queue`
 
-__Response:__ 
-(example with several inputs configured)
+__Response:__
 
     {
-      "inputs" : [
-       { 
-         "iname":"mysqllog",
-         "type":"file",
-         "arg1":"/usr/local/mysqlout.txt"
-       },
-       { 
-         "iname":"myarduino",
-         "type":"url",
-         "arg1":"http://todbot.com/tst/color.txt",
-       },
-       { 
-         "iname":"cpu99",
-         "type":"cpuload",
-         "arg1":"99"
-       },
-       { 
-         "iname":"net95",
-         "type":"netload",
-         "arg1":"95"
-       },
-       {
-         "iname":"ifttt",
-         "type":"ifttt",
-       } 
-       ]
+      "status": "pattern queue results",
+      "queue": [
+        {
+          "source": "api",
+          "blink1Id": "",
+          "pname": "policecar"
+        }
+      ]
     }
 
 
-`/blink1/input/del`
------------------
-__Description:__ Remove a configured input
-
-__Query args:__ 
-
-* `iname` -- input name
-
-__Example:__
-
-`http://localhost:8934/blink1/input/del?iname=mysqllog`
-
-__Response:__ Standard JSON 'status' response
-
-
-`/blink1/input/delall`
------------------
-__Description:__ Remove all configured inputs
-
-__Query args:__  -none-
-
-__Example:__
-
-`http://localhost:8934/blink1/input/delall`
-
-__Response:__ Standard JSON 'status' response
-
-
-`/blink1/input/ifttt`
--------------------
-__Description:__ Start watching for messages from IFTTT webservice
-Multiple IFTTT inputs can be added, each with its own name.  
-The IFTTT webservice is queried once every 15 seconds, no matter how many IFTTT inputs are configured.
-The arg1 parameter of each configured IFTTT input is compared against the rule name attribute from IFTTT.
-When a match occurs, the color pattern specified in "pname" is triggered.
-
-__Query args:__ 
-
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger, otherwise is set to contents of 'iname'
-* `arg1`  -- ifttt rule name (defined by user on ifttt.com)
-* `test`  -- testmode boolean, immediately run input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
-
-__Example:__
-
-`http://localhost:8934/blink1/input/ifttt?iname=My+Favorite+Trigger&arg1=New+Gmail`
-
-`http://localhost:8934/blink1/input/ifttt?iname=My+Favorite+Trigger&arg1=New+Gmail&test=true`
-
-__Response:__  standard JSON response with keys: "input" and "status".  
-The "input" keys contain the parsed input, with an additional array "possibleVals" that may exist if the IFTTT processor has run 
-and seen iftt rule names (arg1 values) from the IFTTT reflector.
-
-    {
-      "input": {
-        "arg1": "New Gmail",
-        "iname": "My Favorite Trigger",
-        "pname": "My Favorite Trigger",
-        "possibleVals": [
-          "some rss feed", "New Gmail"
-        ],
-        "type": "ifttt"
-      },
-      "status": "input ifttt"
-    }
-
-
-`/blink1/input/url`
------------------
-__Description:__ Start URL watcher on given URL; URL contains color pattern names or explicit hex color values.
-
-__Query args:__ 
-
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger
-* `arg1`  -- URL path to text file to watch, properly escaped
-* `test`  -- testmode boolean, immediately run input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
-
-__Example:__
-
-`http://localhost:8934/blink1/input/url?iname=myarduino&url=http://todbot.com/tst/color.txt`
-
-`http://localhost:8934/blink1/input/url?iname=tod+test&arg1=http://todbot.com/tst/color.txt&test=true`
-
-__Response:__ 
-
-    {
-      "input": {
-        "arg1": "http://todbot.com/tst/color.txt",
-        "iname": "tod test",
-        "lastTime": 1353463912,
-        "lastVal": "#9970FF",
-        "pname": "tod test",
-        "type": "url"
-      },
-      "status": "input url"
-    }
-
-
-`/blink1/input/file`
-------------------
-__Description:__ Start file watcher on given filepath; file contains color pattern names or hex rgb color
+`/blink1/pattern/add`
+---------------------
+__Description:__ Add a color pattern. If you've already added one with the
+same name, it's replaced. Blink1Control2 saves added patterns, but
+`node-blink1-server` forgets them when it exits.
 
 __Query args:__
 
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger, otherwise is set to contents of 'iname'
-* `arg1`  -- filename, fully-qualified filepath to text file to parse
-* `test`  -- testmode boolean, immediately run input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
+* `pname` -- name of color pattern to add. Can also be written as `name`
+* `pattern` -- color pattern definition in string format
+
+    pattern format: "repeats,color1,color1time,ledn1,color2,color2time,ledn2,..."
+
+    where:
+
+    - "repeats" is how many times to run the pattern, 0 = forever
+    - "colorN" is a hex string version of a color, e.g. "#FF0033".
+      The "#" is required, written as `%23`
+    - "colorNtime" is the time in seconds until the next color, e.g. 1.3.
+      Half of it is spent fading to this color
+    - "lednN" is which LED on the blink(1) to target: 0=all, 1=top, 2=bottom
 
 __Example:__
 
-`http://localhost:8934/blink1/input/file?iname=mysqllog&path=/usr/local/mysqlout.txt`
+`http://localhost:8934/blink1/pattern/add?pname=blink3_red&pattern=3,%23FF0033,1.3,0,%23000000,1.0,0`
 
-__Response:__ Standard JSON 'input' & 'status' response
+__Response:__
+
+    {
+      "pattern": {
+        "name": "blink3_red",
+        "id": "blink3_red",
+        "pattern": "3,#FF0033,1.3,0,#000000,1,0",
+        "repeats": 3,
+        "playing": false
+      },
+      "status": "pattern add: pattern 'blink3_red' added"
+    }
 
 
-`/blink1/input/script`
---------------------
-__Description:__ Run command-line script, get output as color name or rgb color code
+`/blink1/pattern/del`
+---------------------
+__Description:__ Delete a color pattern. If it's playing, stop it first.
+Built-in patterns can't be deleted.
 
 __Query args:__
 
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger, otherwise is set to contents of 'iname'
-* `arg1`  -- script name (must live in "~/Documents/blink1-scripts" folder)
-* `test`  -- testmode boolean, immediately run input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
+* `pname` -- name of color pattern to delete. Can also be written as `name`
 
 __Example:__
 
-`http://localhost:8934/blink1/input/script?iname=checkService&arg1=CheckServ.bat`
+`http://localhost:8934/blink1/pattern/del?pname=blink3_red`
 
-__Response:__  Standard JSON 'input' & 'status' response
+__Response:__
 
-
-`/blink1/input/cpuload`
----------------------
-__Description:__
-Start CPU load watching input.  If no arguments, returns load
-
-____Query args:____ 
-
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger, otherwise is set to contents of 'iname'
-* `arg1`  -- min, minimum level on which to trigger this event
-* `arg2`  -- max, (optional) maximum level on which to trigger this event
-* `test`  -- testmode boolean, immediately run input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
-
-__Example:__
-
-`http://localhost:8934/blink1/input/cpuload?iname=cpu99&arg1=90`
-
-__Response:__  Standard JSON 'input' & 'status' response
+    {
+      "status": "pattern 'blink3_red' deleted"
+    }
 
 
-`/blink1/input/netload`
----------------------
-__Description:__
-Start network load watching input.  If no arguments, return network load as 0-100 percentage.
+## Removed URLs
 
-____Query args:____ 
+These were in the original Blink1Control app but aren't in the current one,
+mostly for security reasons.
 
-* `iname` -- name for this input
-* `pname` -- (optional) color pattern name to trigger
-* `arg1`  -- min, minimum level on which to trigger this event
-* `arg2`  -- max, (optional) maximum level on which to trigger this event
-* `test`  -- testmode boolean, immediately input processor, but don't add to input list. Set to "on" or "true" to enable, otherwise false.
+* `/blink1/input/...` and `/blink1/inputs`
+-- Use the "Event Sources" tab in Blink1Control2 instead
 
-__Example:__
-`http://localhost:8934/blink1/input/cpuload?iname=net95&arg1=95&arg2=100`
+* `/blink1/pattern/stopall`
+-- Use `/blink1/pattern/stop` with no `pname` instead
 
-__Response:__  Standard JSON 'status' response
+* `/blink1/pattern/delall`
 
-</s>
+* `/blink1/regenerateblink1id`
+-- Edit "HostId" in Blink1Control2's Preferences instead
 
-
+* `/blink1/logging`

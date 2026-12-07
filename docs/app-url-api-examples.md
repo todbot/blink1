@@ -1,21 +1,28 @@
 Examples of the blink(1) JSON API
 ============================================
 
-Below is a series of command-line "curl" commands you can use to 
-play with the underlying URL API that the blink(1) control application
-uses. ("curl" is a command-line program installed on many operating systems
+Below is a series of command-line "curl" commands you can use to
+play with the underlying URL API that the
+[Blink1Control2](https://github.com/todbot/Blink1Control2) app and
+[node-blink1-server](https://www.npmjs.com/package/node-blink1-server)
+use. ("curl" is a command-line program installed on many operating systems
 to let you fetch the contents of URLs from the command-line)
+
+In Blink1Control2, first turn on the API: open Preferences (the gear icon)
+and check "Start API server".
+
+On Windows, use double-quotes instead of single-quotes around the URLs.
+
+For details on each command, see the [URL API reference](app-url-api.md).
 
 
 Is there a blink(1)?
 --------------------
 
     $ curl 'http://localhost:8934/blink1/id'
-
     {
+      "blink1_serialnums": [],
       "blink1_id": "3D52B69200000000",
-      "blink1_serialnums": [
-      ],
       "status": "blink1 id"
     }
 
@@ -29,33 +36,40 @@ Plug blink(1) in and check again.  Now is there a blink(1)?
 
     $ curl 'http://localhost:8934/blink1/enumerate'
     {
-      "blink1_id": "3D52B69201AA1A23",
-      "blink1_id_old": "3D52B69200000000",
       "blink1_serialnums": [
         "01AA1A23"
       ],
-      "status": "enumerate"
+      "blink1_id": "3D52B69200000000",
+      "status": "blink1 enumerate"
     }
 
-- Yup, there it is. 
-- "/blink1/enumerate" causes a bus rescan.  
-- New serial number means new blink1_id.
-- blink1_id is persistent across application restarts for a given blink(1).
-- blink1_id can be regenerated with '/blink1/regenerateid'.
+- Yup, there it is.
+- "/blink1/enumerate" causes a bus rescan. Wait a second before doing more.
+- New serial number means new blink1_id. Use "/blink1/id" to get it.
+- In Blink1Control2, blink1_id is persistent across application restarts
+  for a given blink(1).
 
 
-Set the blink(1)'s color to #FFCC33
+Set the blink(1)'s color to #FFCC00
 -----------------------------------
 
     $ curl 'http://localhost:8934/blink1/fadeToRGB?rgb=%23ffcc00'
     {
-      "rgb": "#ffcc00",
-      "status": "fadeToRGB: #FFCC00 t:0.100",
-      "time": "0.100"
+      "blink1_serialnums": [
+        "01AA1A23"
+      ],
+      "lastColor": "#ffcc00",
+      "lastTime": 0.1,
+      "lastMillis": 100,
+      "lastLedn": 0,
+      "cmd": "fadeToRGB",
+      "status": "success"
     }
 
-- Must escape the '#' in hex color codes in query arg.
+- Must escape the '#' in hex color codes in query arg, or leave it out.
 - If "time" is not specified, defaults to "0.1".
+- Add "ledn=1" or "ledn=2" to set just the top or bottom LED.
+- Add "id=01AA1A23" to pick a blink(1), if you have more than one.
 
 
 Get the last color sent to blink(1)
@@ -63,11 +77,54 @@ Get the last color sent to blink(1)
 
     $ curl 'http://localhost:8934/blink1/lastColor'
     {
-      "lastColor": "#FFCC00",
-      "status": "lastColor"
+      "blink1_serialnums": [
+        "01AA1A23"
+      ],
+      "lastColor": "#ffcc00",
+      "lastLedn": 0,
+      "cmd": "lastColor",
+      "status": "success"
     }
 
 - "lastColor" can change on each request if a pattern is running.
+
+
+Set a color by name
+-------------------
+
+    $ curl 'http://localhost:8934/blink1/red'
+    {
+      "status": "blink1 red",
+      "rgb": "#ff0000"
+    }
+
+- Can be "red", "green", "blue", "cyan", "yellow", "magenta", "random", or "on".
+
+
+Blink red 5 times
+-----------------
+
+    $ curl 'http://localhost:8934/blink1/blink?rgb=%23ff0000&count=5&time=0.3'
+    {
+      "status": "blink1 blink",
+      "rgb": "#ff0000",
+      "count": 5,
+      "millis": 300
+    }
+
+- "time" is how long it's on, and then off, for each blink.
+
+
+Turn it off
+-----------
+
+    $ curl 'http://localhost:8934/blink1/off'
+    {
+      "status": "blink1 off",
+      "rgb": "#000000"
+    }
+
+- Also stops any patterns that are playing.
 
 
 --------------------------------------------------------------------------
@@ -84,67 +141,68 @@ Let's create "blink3green" = "blink green 3 times, 1.5 secs on, 0.5 secs off".
     {
       "pattern": {
         "name": "blink3green",
-        "pattern": "3,#00FF00,1.5,0,#000000,0.5,0",
-        "playcount": 0,
-        "playing": false,
-        "playpos": 0
-        "playedColor": "#000000",
+        "id": "blink3green",
+        "pattern": "3,#00ff00,1.5,0,#000000,0.5,0",
+        "repeats": 3,
+        "playing": false
       },
-      "status": "pattern add"
+      "status": "pattern add: pattern 'blink3green' added"
     }
 
-And create "policeflash" = "alternate between red & blue, every second, repeat forever".
+And create "policeflash" = "alternate between red & blue, every half second, repeat forever".
 
     $ curl 'http://localhost:8934/blink1/pattern/add?pname=policeflash&pattern=0,%23ff0000,0.5,0,%230000ff,0.5,0'
     {
       "pattern": {
         "name": "policeflash",
-        "pattern": "0,#FF0000,0.5,0,#0000FF,0.5,0",
-        "playcount": 0,
-        "playedColor": "#000000",
-        "playing": false,
-        "playpos": 0,
-        "repeats": 0
+        "id": "policeflash",
+        "pattern": "0,#ff0000,0.5,0,#0000ff,0.5,0",
+        "repeats": 0,
+        "playing": false
       },
-      "status": "pattern add"
+      "status": "pattern add: pattern 'policeflash' added"
     }
 
-- Parsed pattern is returned in "pattern" array for verification.
+- Parsed pattern is returned in "pattern" for verification.
 
 
 List color patterns
 -------------------
 Can use `/blink1/pattern` or `/blink1/patterns` endpoint.
 
-    $ curl 'http://localhost:8934/blink1/pattern' 
+    $ curl 'http://localhost:8934/blink1/patterns'
     {
+      "status": "pattern results",
       "patterns": [
         {
-          "name": "blink3green",
-          "pattern": "3,#00FF00,1.5,0,#000000,0.5,0",
-          "playcount": 0,
-          "playedColor": "#000000",
-          "playing": false,
-          "playpos": 0,
-          "repeats": 3
+          "name": "policeflash",
+          "id": "policeflash",
+          "pattern": "0,#ff0000,0.5,0,#0000ff,0.5,0",
+          "repeats": 0,
+          "playing": false
         },
         {
-          "name": "policeflash",
-          "pattern": "0,#FF0000,0.5,0,#0000FF,0.5,0",
-          "playcount": 0,
-          "playedColor": "#000000",
+          "name": "blink3green",
+          "id": "blink3green",
+          "pattern": "3,#00ff00,1.5,0,#000000,0.5,0",
+          "repeats": 3,
+          "playing": false
+        },
+        {
+          "name": "red flash",
+          "id": "redflash",
+          "pattern": "9,#ff0000,0.5,0,#000000,0.5,0",
+          "repeats": 9,
           "playing": false,
-          "playpos": 0,
-          "repeats": 0
-        }
-      ],
-      "status": "pattern results"
+          "locked": true
+        },
+        ...
+      ]
     }
 
-- Patterns are returned in "patterns" array.
-- if "playing" is true, pattern is currently running.
-- "playedColor" is last color that was played (if pattern is/was playing).
-- "playcount" is how many times (up to "repeats") pattern has played.
+- Patterns are returned in "patterns" array, newest first.
+- Built-in patterns, like "red flash", are at the end and have "locked" set.
+- If "playing" is true, pattern is currently running.
 
 
 Play a pattern
@@ -152,11 +210,13 @@ Play a pattern
 
     $ curl 'http://localhost:8934/blink1/pattern/play?pname=policeflash'
     {
-      "status": "pattern 'policeflash' playing"
+      "status": "pattern play: playing policeflash",
+      "pname": "policeflash"
     }
 
 - Short-lived patterns (repeats>0), will finish and stop themselves.
 - Infinite patterns (repeats=0) will repeat forever.
+- Use "+" for spaces in names, e.g. "pname=red+flash".
 
 
 Stop a pattern
@@ -164,10 +224,12 @@ Stop a pattern
 
     $ curl 'http://localhost:8934/blink1/pattern/stop?pname=policeflash'
     {
-      "status": "pattern 'policeflash' stopped"
+      "status": "pattern stop: stopping policeflash",
+      "pname": "policeflash"
     }
 
-- Can use "/blink1/pattern/stopall" to stop all patterns.
+- Leave out "pname" to stop all patterns.
+- The blink(1) stays lit. Use "/blink1/off" to turn it off too.
 
 
 Delete a pattern
@@ -175,12 +237,23 @@ Delete a pattern
 
     $ curl 'http://localhost:8934/blink1/pattern/del?pname=policeflash'
     {
-      "status": "pattern 'policeflash' removed"
+      "status": "pattern 'policeflash' deleted"
     }
 
-- Deleted patterns are stopped.
-- Can use "/blink1/pattern/delall" to remove all patterns
+- If the pattern is playing, stop it first.
 
+
+Play a pattern without adding it
+--------------------------------
+
+    $ curl 'http://localhost:8934/blink1/pattern/play?pname=~blink:red-3'
+    {
+      "status": "pattern play: playing ~blink:red-3",
+      "pname": "~blink:red-3"
+    }
+
+- This is a "meta-pattern". There are
+  [several kinds](https://github.com/todbot/Blink1Control2/blob/main/docs/patterns.md).
 
 
 -eof-
