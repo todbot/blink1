@@ -13,8 +13,8 @@ You can also get this API without the app:
 -- The same webserver that's in Blink1Control2
 
 * [`blink1-tiny-server`](https://github.com/todbot/blink1-tool/blob/main/server/README.md)
--- Tiny webserver written in C, with an API that tries to match. See its
-README for what it supports
+-- Tiny webserver written in C, that doesn't need Node.js. Its API tries to
+match `node-blink1-server` as closely as possible. See its README for details
 
 In this document:
 
@@ -33,7 +33,7 @@ To start the webserver, do one of these:
 
 * In Blink1Control2, open Preferences (the gear icon) and check
 "Start API server"
-* Without the app, run `npx node-blink1-server`
+* Without the app, run `npx node-blink1-server` or `blink1-tiny-server`
 
 Then to try it out, go to <http://localhost:8934/blink1/red> in a web browser.
 
@@ -46,7 +46,7 @@ also in "status", with a normal HTTP 200 response, e.g.
 * A blink(1) isn't needed to try it out. Commands act the same without one.
 * Normally only programs on the same computer can use it. To let others on
 your network use it, set the API server's host to "any" in Preferences.
-For `node-blink1-server`, use `--host 0.0.0.0`. There's no password, so
+For the other two, use `--host 0.0.0.0`. There's no password, so
 anyone on your network can then control your blink(1).
 
 

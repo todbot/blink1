@@ -8,6 +8,11 @@ play with the underlying URL API that the
 use. ("curl" is a command-line program installed on many operating systems
 to let you fetch the contents of URLs from the command-line)
 
+Most of them also work with
+[blink1-tiny-server](https://github.com/todbot/blink1-tool/blob/main/server/README.md),
+which tries to match that API as closely as possible. Its responses may be a
+little different from the ones here.
+
 In Blink1Control2, first turn on the API: open Preferences (the gear icon)
 and check "Start API server".
 
