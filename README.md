@@ -53,9 +53,11 @@ Those events can be on your computer or on the Net.
 Blink1Control2 can receive events from:
 - [IFTTT](https://ifttt.com/channels)'s many channels
 - IMAP/GMAIL email services
-- Skype events
-- URLs containing text or JSON
-- Local files or executed scripts
+- MQTT servers
+- URLs containing text or JSON specifying colors
+- Network health (ping, site up)
+- Local files and executed scripts
+- Time-based alarms
 
 Blink1Control2 has its own repository. More information at:
 https://github.com/todbot/Blink1Control2
