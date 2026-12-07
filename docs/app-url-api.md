@@ -169,8 +169,6 @@ With blink(1) plugged in:
 `/blink1/enumerate`
 -------------------
 __Description:__ Look for blink(1) devices again and list them.
-It takes about half a second to reconnect to them. Until then, the blink(1)
-won't respond to commands, and "blink1_id" ends in zeros.
 
 __Query args:__ -none-
 
@@ -184,7 +182,7 @@ __Response:__
       "blink1_serialnums": [
         "01AA1A23"
       ],
-      "blink1_id": "3D52B69200000000",
+      "blink1_id": "3D52B69201AA1A23",
       "status": "blink1 enumerate"
     }
 
@@ -499,7 +497,7 @@ __Response:__
 
 `/blink1/pattern/del`
 ---------------------
-__Description:__ Delete a color pattern. If it's playing, stop it first.
+__Description:__ Delete a color pattern. If it's playing, it's stopped.
 Built-in patterns can't be deleted.
 
 __Query args:__

@@ -39,13 +39,13 @@ Plug blink(1) in and check again.  Now is there a blink(1)?
       "blink1_serialnums": [
         "01AA1A23"
       ],
-      "blink1_id": "3D52B69200000000",
+      "blink1_id": "3D52B69201AA1A23",
       "status": "blink1 enumerate"
     }
 
 - Yup, there it is.
-- "/blink1/enumerate" causes a bus rescan. Wait a second before doing more.
-- New serial number means new blink1_id. Use "/blink1/id" to get it.
+- "/blink1/enumerate" causes a bus rescan.
+- New serial number means new blink1_id.
 - In Blink1Control2, blink1_id is persistent across application restarts
   for a given blink(1).
 
@@ -240,7 +240,7 @@ Delete a pattern
       "status": "pattern 'policeflash' deleted"
     }
 
-- If the pattern is playing, stop it first.
+- Deleted patterns are stopped.
 
 
 Play a pattern without adding it
