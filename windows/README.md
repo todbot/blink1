@@ -1,9 +1,9 @@
 Windows and .NET Software for blink(1)
 =============================
 
-The most recented [.NET library for blink(1)](https://github.com/SleddogSoftwareDevelopment/blink1) is [Sleddog.Blink1](https://github.com/SleddogSoftwareDevelopment/blink1) available on [NuGet](https://www.nuget.org/packages/Sleddog.Blink1) or [Github](https://github.com/SleddogSoftwareDevelopment/blink1)
+The most recent [.NET library for blink(1)](https://github.com/SleddogSoftwareDevelopment/blink1) is [Sleddog.Blink1](https://github.com/SleddogSoftwareDevelopment/blink1) available on [NuGet](https://www.nuget.org/packages/Sleddog.Blink1) or [Github](https://github.com/SleddogSoftwareDevelopment/blink1)
 
-The "ManagedBlink1" 100% .NET library still works, and has its own repo:
+The "ManagedBlink1" 100% .NET library still works as of 2022 and has its own repo:
 ==> [Blink1DotNet](https://github.com/todbot/Blink1DotNet)
 
 The current software for blink(1) on Windows lives in other repos:
