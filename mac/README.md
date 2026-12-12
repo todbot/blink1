@@ -1,7 +1,13 @@
 Blink1Control Mac OS X application for blink(1) 
 ===============================================
 
-### NOTE: This Blink1Control is deprecated.  New development is in   blink1/qt/blink1control. 
+> **Deprecated.** This is the original Mac-only Blink1Control from 2012,
+> kept for historical interest. The current app is
+> [Blink1Control2](https://github.com/todbot/Blink1Control2).
+> The command-line tool is at
+> [blink1-tool](https://github.com/todbot/blink1-tool).
+
+The `scripts` directory has old example scripts that use `blink1-tool`.
 
 
 -------

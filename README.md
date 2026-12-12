@@ -44,9 +44,19 @@ This repo used to house all blink(1)-related code, but is now a clearinghouse an
 
 ## Useful docs
 
-- [blink1-tool usage](https://github.com/todbot/blink1-tool/#commmand-line-options-for-blink1-tool)
-- [app-url-api-examples](./docs/app-url-api-examples.md)
-- [app-url-api](./docs/app-url-api.md)
+All the docs are in the [docs](./docs/README.md) directory. Some highlights:
+
+- [blink1-tool usage](./docs/blink1-tool.md) --
+  command-line reference
+- [blink1-tool tips & tricks](./docs/blink1-tool-tips.md) --
+  examples for scripts and batch files
+- [app-url-api](./docs/app-url-api.md) --
+  the HTTP API of Blink1Control2 and the blink(1) servers
+- [app-url-api-examples](./docs/app-url-api-examples.md) --
+  step-by-step examples of the HTTP API
+- [blink1-hid-commands](./docs/blink1-hid-commands.md) --
+  the raw USB HID protocol, for writing your own library
+- [Blink1Control2 file / script / URL format](./docs/blink1control-file-script-url-format.md)
 
 
 
@@ -60,7 +70,7 @@ It is an event-based system for triggering blink(1) color patterns.
 Those events can be on your computer or on the Net.
 
 Blink1Control2 can receive events from:
-- [IFTTT](https://ifttt.com/channels)'s many channels
+- [IFTTT](https://ifttt.com/)'s many services
 - IMAP/GMAIL email services
 - MQTT servers
 - URLs containing text or JSON specifying colors
@@ -97,12 +107,13 @@ The repo contains several useful tools:
 Most code in this repo is **deprecated** but kept around for historical interest.
 
 - __docs__             -- Documentation of APIs and tips & tricks
-- __java__             -- Java / Processing library info
-- __processing__       -- Processing applications  (https://processing.org)
-- __nodejs__           -- NodeJs library info
-- __python__           -- Python libraries (there are a couple to choose from)
+- __java__             -- Java library info
+- __processing__       -- Processing library info (https://processing.org)
+- __nodejs__           -- Node.js library info
+- __python__           -- Python library info and old Python scripts
 - __ruby__             -- Ruby APIs & Ruby Tools
-- __go__               -- Go library
+- __go__               -- Go library info and old Go library
+- __haskell__          -- contributed Haskell binding
 - __qt__               -- old Blink1Control1 Qt app
 - __mac__              -- Mac OS X details and old Blink1Control0 app
   - scripts      -- command-line scripts to do cool things
@@ -111,8 +122,10 @@ Most code in this repo is **deprecated** but kept around for historical interest
   - ManagedBlink1 -- 100% .NET library, supercedd by [Sleddog.Blink1](https://github.com/SleddogSoftwareDevelopment/blink1)
   - scripts  -- Windows command-line scripts to do cool things
 - __linux__            -- Linux details and scripts
-  - contrib__    -- contributed Linux scripts
-- __chrome__           -- ChromeOS info
+  - contrib      -- contributed Linux scripts
+- __freebsd__          -- FreeBSD details
+- __openwrt__          -- building blink1-tool for OpenWrt
+- __chrome__           -- old Chrome Apps
 - __hardware__         -- all hardware-related info (firmware & schematic & enclosure)
 
 

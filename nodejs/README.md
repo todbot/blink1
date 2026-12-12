@@ -1,41 +1,44 @@
 Node.js API for blink(1)
 ========================
 
-## node-blink1, officially-supported blink1 library for Node:
-Authored by @sandeepmistry, supported by ThingM
-- https://npmjs.org/package/node-blink1
+The official blink(1) library for Node.js is `node-blink1`:
 
-### To use:
-Install locally into your project (for Node 0.12)
-```
-% npm install node-blink1
-```
+* https://www.npmjs.com/package/node-blink1
+* https://github.com/sandeepmistry/node-blink1
 
-### About node-blink1 and Node 4.x
-As of 30 Sep 2015, node-hid has been patched to work with Node 4 by @lorenc-tomasz,
-but the hasn't been merged with mainline node-hid.
+Authored by @sandeepmistry, supported by ThingM.
 
-If you want to use node-blink1 with Node 4.x,
-install this fork of node-hid before node-blink1:
+Install it into your project with:
+
 ```
-% npm install 'https://github.com/lorenc-tomasz/node-hid.git#package'
-% npm install node-blink1
+npm install node-blink1
 ```
 
-### Examples of node-blink1 in use:
-- node-blink1-server - HTTP REST API server in Node for blink(1) devices
-  - https://www.npmjs.com/package/node-blink1-server
-- node-red-node-blink1 - Node-RED node to control a blink(1)
-  - https://www.npmjs.com/package/node-red-node-blink1
-- meshblu-blink1 - Meshblu blink(1) connector for use in Octoblu or with other services
-  - https://www.npmjs.com/package/meshblu-blink1
-- buildblink - monitor continuous integration builds and notify you via blink(1)
-  - https://www.npmjs.com/package/buildblink
-- grunt-blink1 - Configures blink(1) inside your Gruntfile
-  - https://www.npmjs.com/package/grunt-blink1  
-- tweet-blink - real-time visualtion of tweets using blink(1)
-  - https://www.npmjs.com/package/tweet-blink
-- pfsense-blink1 - Watch your pfSense® firewall with blink(1) 
-  - https://www.npmjs.com/package/pfsense-blink1
+## Related
 
+- [node-blink1-server](https://www.npmjs.com/package/node-blink1-server) --
+  HTTP API server in Node for blink(1) devices. It is the same server that
+  is in the [Blink1Control2](https://github.com/todbot/Blink1Control2) app.
+  Its API is described in [app-url-api.md](../docs/app-url-api.md).
+- [node-red-node-blink1](https://www.npmjs.com/package/node-red-node-blink1)
+  -- Node-RED node to control a blink(1)
+- [blink1-webhid](https://github.com/todbot/blink1-webhid) -- control
+  blink(1) from Javascript in the browser, no Node needed
 
+## Older projects using node-blink1
+
+These are from around 2015 and may no longer work:
+
+- [meshblu-blink1](https://www.npmjs.com/package/meshblu-blink1) --
+  Meshblu blink(1) connector
+- [buildblink](https://www.npmjs.com/package/buildblink) -- monitor
+  continuous integration builds
+- [grunt-blink1](https://www.npmjs.com/package/grunt-blink1) -- configures
+  blink(1) inside your Gruntfile
+- [tweet-blink](https://www.npmjs.com/package/tweet-blink) -- real-time
+  visualization of tweets
+- [pfsense-blink1](https://www.npmjs.com/package/pfsense-blink1) -- watch
+  your pfSense firewall
+
+The `urlwatch.js` in this directory is an old example and is kept for
+historical interest.

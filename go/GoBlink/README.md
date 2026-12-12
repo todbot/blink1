@@ -1,6 +1,10 @@
 GoBlink, A Go interface to the Blink(1) USB device
 =======
 
+> **Deprecated.** Kept for historical interest. For Go, use
+> [go-blink1](https://github.com/todbot/go-blink1) instead.
+
+
 This project demonstrates intefacing to a USB device in Go, the [ThingM blink(1)](http://thingm.com/products/blink-1.html). The original interfacing examples are written in C, so this project uses [CGO](http://golang.org/cmd/cgo/) to integrate C code into Go.
 
 ## Set up ##

@@ -1,14 +1,13 @@
 
 Chrome support for blink(1)
-=================
+===========================
 
-The projects in this directory were created before Chrome had proper USB HID support.
+To control blink(1) from a web page in Chrome, use WebHID.
+See the demos and code at:
 
-But as of Chrome 39.0.2140.0, Chrome supports USB HID devices like blink(1) really easily!
+* https://github.com/todbot/blink1-webhid
 
-Check it out here:
-https://github.com/GoogleChrome/chrome-app-samples/tree/master/samples/blink1
-
-or in the Chrome Web Store:
-https://chrome.google.com/webstore/detail/blink1/kcpjgiicabigbjejdjnkflkdkjknkdch
-
+The projects in this directory are **deprecated** and kept for historical
+interest. They are Chrome Apps, which Chrome no longer supports.
+The same goes for the old
+[Chrome App sample](https://github.com/GoogleChrome/chrome-app-samples/tree/master/samples/blink1).

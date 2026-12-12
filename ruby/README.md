@@ -2,6 +2,9 @@
 Ruby APIs for blink(1)
 ======================
 
+These are third-party projects, not maintained by ThingM, and have not
+been updated in some time.
+
 [rb-blink1](https://rubygems.org/gems/rb-blink1) allows you to control your blink(1) from your ruby code.
 
 `sudo gem install rb-blink1`

@@ -1,5 +1,10 @@
 #Haskell Bindings
 
+> This is a contributed Haskell binding to the `blink1-lib` C library. It is
+> not maintained and is kept for historical interest. `blink1-lib` now
+> lives in the [blink1-tool repo](https://github.com/todbot/blink1-tool).
+
+
 Hasnt been tested on a windows system however in theory should work
 
 prerequisites: library should be installed to the system at default locations, this is where Haskells FFI will look

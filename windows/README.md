@@ -6,16 +6,26 @@ The most recented [.NET library for blink(1)](https://github.com/SleddogSoftware
 The "ManagedBlink1" 100% .NET library still works, and has its own repo:
 ==> [Blink1DotNet](https://github.com/todbot/Blink1DotNet)
 
-In addition to the cross-platform "blink1-tool" available in the blink1/commandline directory,
-this directory contains additional Windows-related blink(1) items.
+The current software for blink(1) on Windows lives in other repos:
+
+- [Blink1Control2](https://github.com/todbot/Blink1Control2) -- the
+  graphical app
+- [blink1-tool](https://github.com/todbot/blink1-tool) -- the command-line
+  tool `blink1-tool.exe`. See
+  [Tips and Tricks for blink1-tool](../docs/blink1-tool-tips.md) for
+  Windows batch file examples.
+
+This directory contains older Windows-related blink(1) items, kept for
+historical interest:
 
 
-- Blink1Control -- main Windows GUI for controlling blink(1), IFTTT integration, and the URL API
+- Blink1Control -- the original Windows-only Blink1Control from 2012 (deprecated)
 
 - Blink1Lib -- .NET library wrapper of blink1-lib to control blink(1) in your own apps
 
 - ManagedBlink1 -- 100% .NET library for blink(1)  ==> Moved to https://github.com/todbot/Blink1DotNet
 
-- scripts -- various scripts and batch files (which use blink1-tool.exe)
+- scripts -- various scripts and batch files (which use blink1-tool.exe).
+  The blink1-tool.exe in there is very old, get a new one from the blink1-tool repo
 
 - also see YoYo-Pete's great scripts at https://github.com/YoYo-Pete/blink1

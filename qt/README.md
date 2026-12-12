@@ -3,6 +3,11 @@
 Blink1Control in Qt
 ============
 
+> **Deprecated.** This is Blink1Control1, the Qt-based version from
+> 2013-2015, kept for historical interest. It is no longer supported.
+> The current app is
+> [Blink1Control2](https://github.com/todbot/Blink1Control2).
+
 Blink1Control is the primary user-level application for controlling blink(1).
 It is an event-based system, where events on your computer or on the Net
 trigger color patterns on the blink(1).

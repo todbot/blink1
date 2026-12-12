@@ -61,24 +61,28 @@ Password:
 
 ## Command-line tool "blink1-tool"
 
-To build the commamnd-line tool, you should be able to do, in a local checkout of the [blink1-tool repo](https://github.com/todbot/blink1-tool), as well as a checkout of the [hidapi repo](https://github.com/libusb/hidapi/tree/083223e77952e1ef57e6b77796536a3359c1b2a3) in the respective subdir.
+`blink1-tool` lives in the
+[blink1-tool repo](https://github.com/todbot/blink1-tool). To build it:
 
 ```
-beastie% sudo pkg install -y gcc git gmake libiconv
-beastie% cd /tmp && git clone https://github.com/todbot/blink1-tool && cd blink1-tool
-beastie% git clone https://github.com/libusb/hidapi/tree/083223e77952e1ef57e6b77796536a3359c1b2a3 # Correct as of 2020-08-08
-beastie% sudo gmake install
+beastie% sudo pkg install gmake gcc git libiconv
+beastie% git clone https://github.com/todbot/blink1-tool
+beastie% cd blink1-tool
+beastie% gmake
 ```
 
-NOTE: There is a pending issue ( todbot/blink1#654 ) which it will cause the install to fail to be able to install the "blink1-tool" executable,
+See the [blink1-tool README](https://github.com/todbot/blink1-tool#readme)
+for details. That repo also has a `devd-51-blink1.conf` devd rule file.
 
 Then to make the blink(1) do things, do something like:
 
 ```
-/usr/local/bin/blink1-tool --rgb 255,0,255
+./blink1-tool --rgb 255,0,255
 ```
 
-Type "./blink1-tool" by itself to get a help screen.
+Type "./blink1-tool" by itself to get a help screen, or see
+[Tips and Tricks for blink1-tool](../docs/blink1-tool-tips.md).
+
 ## Credits
 https://www.ccammack.com/posts/display-server-notifications-using-a-blink1/
 https://www.freebsd.org/cgi/man.cgi?query=devd.conf
