@@ -4,6 +4,11 @@ Blink1Control Application Requirements
 ======================================
 20130716 -- Tod E. Kurt
 
+> **Historical document.** This is the 2013 requirements doc for the
+> Qt-based Blink1Control, which is no longer supported. It is kept for
+> historical interest only and does not describe the current app,
+> [Blink1Control2](https://github.com/todbot/Blink1Control2).
+
 
 1. Introduction 
 ---------------
