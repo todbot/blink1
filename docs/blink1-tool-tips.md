@@ -137,7 +137,8 @@ blink(1) orange:
 
 Hex color codes can also be the 3-digit kind, like `'#f80'`.
 Color names are the standard HTML/CSS ones ("tomato", "hotpink",
-"rebeccapurple", etc).
+"rebeccapurple", etc). Color names and 3-digit hex codes need
+blink1-tool v2.7.0 or later.
 
 **Note:** on Mac and Linux, put quotes around hex codes that start with `#`.
 The shell treats an unquoted `#` as the start of a comment, so
@@ -233,7 +234,7 @@ Below shows what you will see with four blink(1)s connected.
     id:0 - serialnum:2143AB23 (mk2) fw version:204
     id:1 - serialnum:2143DC05 (mk2) fw version:204
     id:2 - serialnum:214369F0 (mk2) fw version:206
-    id:3 - serialnum:3A0019C8 (mk3) fw version:303
+    id:3 - serialnum:3a0019c8 (mk3) fw version:303
 
 The list is sorted by serial number, so an "id" can change as you plug and
 unplug devices. The serial number of a blink(1) never changes.
@@ -307,7 +308,8 @@ Chase a color around a strip of LEDs. The arguments are
     blink1-tool --rgb 00ffff --chase=5,3,18   # 5 times, on LEDs 3-18
 
 Note the `=` in these three. Their arguments are optional, so the argument
-must be attached with `=` and not a space.
+must be attached with `=` and not a space. And like `--blink`, put the
+effect command last, after `--rgb`.
 
 
 <br>

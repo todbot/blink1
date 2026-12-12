@@ -211,7 +211,7 @@ Response:
 
     - byte 2 = playing   (1 = playing, 0 = not)
     - byte 3 = playstart
-    - byte 4 = playend   (one past the last line played)
+    - byte 4 = playend   (last line played. On mk2, one past that)
     - byte 5 = playcount (number of loops remaining, 0 = forever)
     - byte 6 = playpos   (current position)
 
@@ -363,10 +363,16 @@ Turn off right now ('n' = 110):
 To read something back, follow the `--send-feature` with a
 `--read-feature` of report id 1. This gets the firmware version
 ('v' = 118). In the bytes printed, look for the two ASCII digits in
-bytes 3 and 4, e.g. 0x32,0x36 for version "206":
+bytes 3 and 4. Here they are 0x33,0x33, so firmware version "303":
 
-    hidapitester --vidpid 27b8:01ed -l 9 --open \
-      --send-feature 1,118 --read-feature 1
+    % hidapitester --vidpid 27b8:01ed -l 9 --open \
+        --send-feature 1,118 --read-feature 1
+    Opening device, vid/pid: 0x27B8/0x01ED
+    Writing 9-byte feature report...wrote 9 bytes:
+     01 76 00 00 00 00 00 00 00
+    Reading 9-byte feature report, report_id 1...read 8 bytes:
+     01 76 00 33 33 00 00 00 00
+    Closing device
 
 Read color pattern line 5 ('R' = 82):
 

@@ -108,7 +108,9 @@ Not shown in the help text:
 
 - `--stop` stops a playing color pattern. Same as `--play 0`.
 - `--rgb` also takes HTML color names (`--rgb orange`) and 3-digit hex
-  codes (`--rgb '#f80'`).
+  codes (`--rgb '#f80'`). These need v2.7.0 or later.
+- The last command on the line wins, so put `--blink`, `--glimmer`, etc.
+  after `--rgb`.
 - "mk3 only" really means "mk3 or later".
 - On Linux there is one more command, `--add_udev_rules`, which installs
   the udev rules that let non-root users access blink(1).
